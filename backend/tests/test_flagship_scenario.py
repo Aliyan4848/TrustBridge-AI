@@ -18,6 +18,9 @@ class _FakeGeminiClient:
         self.models = self
 
     def generate_content(self, model, contents, config):
+        for item in contents:
+            if hasattr(item, "role") and item.role is not None:
+                assert item.role in {"user", "model"}, f"Invalid Gemini API role: {item.role}"
         self.turn += 1
         if self.turn == 1:
             if self.version == 1:

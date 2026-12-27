@@ -265,7 +265,7 @@ def run_investigation(
                         types.Part.from_function_response(name=fname, response={"result": result})
                     )
 
-                contents.append(types.Content(role="tool", parts=tool_response_parts))
+                contents.append(types.Content(role="user", parts=tool_response_parts))
 
             # Final structured JSON synthesis turn
             contents.append(

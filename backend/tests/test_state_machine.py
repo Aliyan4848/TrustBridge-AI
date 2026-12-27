@@ -23,5 +23,11 @@ def test_valid_and_invalid_transitions(tmp_path: Path):
             store, "case-flagship-30", ComplaintStatus.RESOLVED, "mod-01", "moderator", "skip"
         )
 
+    # Valid: Investigating -> Reinvestigating (retrying after a failed v1 run)
+    reinv = transition_complaint_status(
+        store, "case-flagship-30", ComplaintStatus.REINVESTIGATING, "agent", "agent", "retry"
+    )
+    assert reinv["status"] == ComplaintStatus.REINVESTIGATING.value
+
     logs = store.list_audit_logs(entity_id="case-flagship-30")
     assert any(l["action"] == "status_transition" and l["new_value"] == "Investigating" for l in logs)

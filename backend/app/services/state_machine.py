@@ -14,6 +14,7 @@ VALID_TRANSITIONS: dict[ComplaintStatus, set[ComplaintStatus]] = {
     ComplaintStatus.INVESTIGATING: {
         ComplaintStatus.AWAITING_CUSTOMER_EVIDENCE,
         ComplaintStatus.AWAITING_MERCHANT_RESPONSE,
+        ComplaintStatus.REINVESTIGATING,
         ComplaintStatus.RECOMMENDATION_READY,
         ComplaintStatus.HUMAN_REVIEW,
         ComplaintStatus.ESCALATED,

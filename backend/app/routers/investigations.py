@@ -9,6 +9,7 @@ from app.services.agent.orchestrator import (
     run_investigation,
 )
 from app.services.auth import get_current_user, get_storage
+from app.services.state_machine import InvalidStateTransitionError
 
 router = APIRouter(prefix="/api/complaints", tags=["investigations"])
 
@@ -34,6 +35,8 @@ def trigger_investigation(
         )
         return result
     except DuplicateInvestigationError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+    except InvalidStateTransitionError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
     except AgentServiceUnavailableError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
