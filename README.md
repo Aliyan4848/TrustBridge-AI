@@ -3,13 +3,13 @@
 > **Beyond Reviews. Towards Resolution.**  
 > *BuildSprint 2026 (GDG Peshawar × Bogo Liv) — Category 3: AI Agents for Trust and Support*
 
-TrustBridge AI is an impartial, evidence-based dispute resolution and merchant trust platform. Instead of leaving customers and merchants stuck with unverified star ratings, TrustBridge AI uses a **Gemini 2.5 Flash tool-calling agent on Google Cloud Vertex AI** to inspect receipts, verify exact offer terms and merchant policies, request missing evidence, adapt its decision when new counter-evidence arrives, and route final outcomes through human moderator approval.
+TrustBridge AI is an impartial, evidence-based dispute resolution and merchant trust platform. Instead of leaving customers and merchants stuck with unverified star ratings, TrustBridge AI uses a **Gemini 3.5 Flash-Lite tool-calling agent via the Gemini Developer API (Google AI Studio)** to inspect receipts, verify exact offer terms and merchant policies, request missing evidence, adapt its decision when new counter-evidence arrives, and route final outcomes through human moderator approval.
 
 ---
 
 ## Core Capabilities
 
-- **Tool-Calling AI Investigation Agent (`gemini-2.5-flash` via Vertex AI ADC):** Dynamically invokes 12 bounded tools (`get_offer_terms`, `get_merchant_policy`, `analyze_evidence`, `get_transaction_record`, `validate_offer_eligibility`, `detect_duplicate_claim`, `identify_missing_evidence`, `request_additional_evidence`, `calculate_resolution_options`, `search_similar_cases`, `escalate_case`, `get_merchant_profile`).
+- **Tool-Calling AI Investigation Agent (`gemini-3.5-flash-lite` via Gemini Developer API):** Dynamically invokes 12 bounded tools (`get_offer_terms`, `get_merchant_policy`, `analyze_evidence`, `get_transaction_record`, `validate_offer_eligibility`, `detect_duplicate_claim`, `identify_missing_evidence`, `request_additional_evidence`, `calculate_resolution_options`, `search_similar_cases`, `escalate_case`, `get_merchant_profile`).
 - **Transparent Observable Timeline:** Displays every tool call, evidence source, execution status, and latency without exposing hidden chain-of-thought.
 - **Adaptive Reinvestigation:** Preserves v1 investigations, evaluates newly submitted merchant counter-evidence or customer receipts, and renders a side-by-side **Before vs. After** comparison (`changes_from_previous`, `unchanged_findings`, `reason_for_change`).
 - **Human-in-the-Loop Governance:** Every financial or reputation recommendation requires explicit Moderator approval/override; no real money or external refunds are executed.
@@ -22,7 +22,7 @@ TrustBridge AI is an impartial, evidence-based dispute resolution and merchant t
 
 - **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Lucide React (`lucide-react`)
 - **Backend:** Python, FastAPI, Pydantic, Uvicorn
-- **AI:** Google Gen AI SDK (`google-genai`) calling Gemini 2.5 Flash via Vertex AI (`GOOGLE_GENAI_USE_ENTERPRISE=1`)
+- **AI:** Google Gen AI SDK (`google-genai`) calling `gemini-3.5-flash-lite` via the Gemini Developer API (`GEMINI_API_KEY` on server)
 - **Storage:** SQLite via abstract `StorageBackend` (`backend/app/db/interface.py`) — session-scoped synthetic demo mode
 - **Deployment:** Google Cloud Run (`asia-south1`) via multi-stage `Dockerfile`
 
@@ -44,6 +44,7 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+# Copy .env.example to .env and set GEMINI_API_KEY=your-google-ai-studio-key
 uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
 ```
 
@@ -59,18 +60,18 @@ npm run dev
 cd backend
 .\.venv\Scripts\pytest.exe -v
 ```
-See [TEST_RESULTS.md](file:///d:/ALIYAN%20CODING/TrustBridge-AI/TEST_RESULTS.md) for the full test matrix (`13 passed, 0 failed`).
+See [TEST_RESULTS.md](file:///d:/ALIYAN%20CODING/TrustBridge-AI/TEST_RESULTS.md) for the full test matrix (`14 passed, 0 failed`).
 
 ---
 
 ## Google Cloud Run Deployment (No Local Docker Required)
 
-Cloud Build builds the multi-stage `Dockerfile` directly in Google Cloud:
+Cloud Build builds the multi-stage `Dockerfile` directly in Google Cloud. Pass `GEMINI_API_KEY` as a server-side secret or environment variable (never hard-code or commit it):
 
 ```bash
 gcloud config set project YOUR_PROJECT_ID
 
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com aiplatform.googleapis.com
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
 
 gcloud run deploy trustbridge-ai \
   --source . \
@@ -81,7 +82,7 @@ gcloud run deploy trustbridge-ai \
   --concurrency 20 \
   --min-instances 0 \
   --max-instances 2 \
-  --set-env-vars GOOGLE_GENAI_USE_ENTERPRISE=1,GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID,GOOGLE_CLOUD_LOCATION=global
+  --set-env-vars GEMINI_MODEL=gemini-3.5-flash-lite,GEMINI_API_KEY=YOUR_AI_STUDIO_API_KEY
 ```
 
 ---

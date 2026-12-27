@@ -16,8 +16,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8080 \
     DATA_DIR=/tmp/trustbridge_data \
     UPLOAD_DIR=/tmp/trustbridge_uploads \
-    ENVIRONMENT=production \
-    GOOGLE_GENAI_USE_ENTERPRISE=1
+    ENVIRONMENT=production
 
 COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt

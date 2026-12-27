@@ -22,7 +22,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  health: () => request<{ status: string; vertex_ai_configured: boolean; storage_mode: string; gemini_model: string }>('/health'),
+  health: () => request<{ status: string; gemini_api_configured: boolean; storage_mode: string; gemini_model: string }>('/health'),
   users: () => request<{ users: import('../types').DemoUser[] }>('/users'),
   resetDemo: () => request<{ status: string; message: string }>('/demo/reset', { method: 'POST' }),
 

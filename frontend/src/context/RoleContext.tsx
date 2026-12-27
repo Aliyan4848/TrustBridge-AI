@@ -6,7 +6,7 @@ interface RoleContextValue {
   users: DemoUser[];
   currentUser: DemoUser | null;
   setCurrentUserId: (id: string) => void;
-  vertexConfigured: boolean;
+  geminiConfigured: boolean;
   storageMode: string;
   resetDemo: () => Promise<void>;
 }
@@ -15,7 +15,7 @@ const RoleContext = createContext<RoleContextValue>({
   users: [],
   currentUser: null,
   setCurrentUserId: () => {},
-  vertexConfigured: false,
+  geminiConfigured: false,
   storageMode: 'Session-Scoped Demo Mode',
   resetDemo: async () => {},
 });
@@ -23,13 +23,13 @@ const RoleContext = createContext<RoleContextValue>({
 export const RoleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [users, setUsers] = useState<DemoUser[]>([]);
   const [currentUserId, setUserId] = useState<string>('cust-01');
-  const [vertexConfigured, setVertexConfigured] = useState<boolean>(false);
+  const [geminiConfigured, setGeminiConfigured] = useState<boolean>(false);
   const [storageMode, setStorageMode] = useState<string>('Session-Scoped Demo Mode');
 
   useEffect(() => {
     api.users().then((res) => setUsers(res.users)).catch(() => {});
     api.health().then((h) => {
-      setVertexConfigured(h.vertex_ai_configured);
+      setGeminiConfigured(h.gemini_api_configured);
       setStorageMode(h.storage_mode);
     }).catch(() => {});
   }, []);
@@ -48,7 +48,7 @@ export const RoleProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <RoleContext.Provider
-      value={{ users, currentUser, setCurrentUserId, vertexConfigured, storageMode, resetDemo }}
+      value={{ users, currentUser, setCurrentUserId, geminiConfigured, storageMode, resetDemo }}
     >
       {children}
     </RoleContext.Provider>

@@ -69,7 +69,8 @@ def health_check():
         "app": settings.app_name,
         "environment": settings.environment,
         "gemini_model": settings.gemini_model,
-        "vertex_ai_configured": bool(settings.google_cloud_project),
+        "gemini_provider": "Gemini Developer API (Google AI Studio)",
+        "gemini_api_configured": bool(settings.gemini_api_key and settings.gemini_api_key.strip()),
         "storage_mode": "SQLite (Session-Scoped Demo Mode — synthetic mock data only)",
     }
 

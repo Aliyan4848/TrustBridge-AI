@@ -9,11 +9,9 @@ class Settings(BaseSettings):
     environment: str = "development"
     port: int = 8080
 
-    # Google Cloud / Vertex AI
-    google_genai_use_enterprise: str = "1"
-    google_cloud_project: str = ""
-    google_cloud_location: str = "global"
-    gemini_model: str = "gemini-2.5-flash"
+    # Gemini Developer API (Google AI Studio)
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     # Storage paths
     data_dir: str = "./backend/data"

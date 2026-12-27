@@ -10,7 +10,7 @@ from app.services.agent.orchestrator import AgentServiceUnavailableError
 
 
 class _FakeGeminiClient:
-    """Simulates Gemini Vertex AI native function-calling + structured JSON output for deterministic CI."""
+    """Simulates Gemini Developer API native function-calling + structured JSON output for deterministic CI."""
 
     def __init__(self, version: int):
         self.version = version
@@ -96,7 +96,7 @@ def test_flagship_disputed_30_discount_lifecycle():
     client = TestClient(app)
 
     # 1. Initial Investigation (v1)
-    with patch("app.services.agent.orchestrator._create_vertex_client", return_value=_FakeGeminiClient(version=1)):
+    with patch("app.services.agent.orchestrator._create_gemini_client", return_value=_FakeGeminiClient(version=1)):
         r1 = client.post("/api/complaints/case-flagship-30/investigate", headers={"X-Demo-User-Id": "cust-01"})
     assert r1.status_code == 200
     d1 = r1.json()
@@ -106,7 +106,7 @@ def test_flagship_disputed_30_discount_lifecycle():
     assert len(d1["tool_logs"]) >= 4
 
     # 2. Merchant submits Saturday POS counter-evidence -> triggers v2 Reinvestigation
-    with patch("app.services.agent.orchestrator._create_vertex_client", return_value=_FakeGeminiClient(version=2)):
+    with patch("app.services.agent.orchestrator._create_gemini_client", return_value=_FakeGeminiClient(version=2)):
         r2 = client.post(
             "/api/complaints/case-flagship-30/merchant-response",
             headers={"X-Demo-User-Id": "merch-user-01"},
@@ -149,7 +149,23 @@ def test_gemini_unavailable_returns_graceful_503():
     seed_database(storage)
     client = TestClient(app)
 
-    with patch("app.services.agent.orchestrator._create_vertex_client", side_effect=AgentServiceUnavailableError("Quota exhausted")):
+    with patch("app.services.agent.orchestrator._create_gemini_client", side_effect=AgentServiceUnavailableError("Quota exhausted")):
         r = client.post("/api/complaints/case-valid-discount/investigate", headers={"X-Demo-User-Id": "cust-01"})
     assert r.status_code == 503
     assert "Quota exhausted" in r.json()["detail"]
+
+
+def test_missing_gemini_api_key_returns_503_without_secret_leak(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    storage.init_schema()
+    storage.reset_all()
+    seed_database(storage)
+    client = TestClient(app)
+
+    r = client.post("/api/complaints/case-valid-discount/investigate", headers={"X-Demo-User-Id": "cust-01"})
+    assert r.status_code == 503
+    assert "GEMINI_API_KEY" in r.json()["detail"]
+    health = client.get("/api/health").json()
+    assert health["gemini_api_configured"] is False
+    assert "gemini_api_key" not in health

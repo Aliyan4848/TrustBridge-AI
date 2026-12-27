@@ -15,7 +15,7 @@ export const LandingPage: React.FC = () => {
             Beyond Reviews. <span className="text-emerald-400">Towards Resolution.</span>
           </h1>
           <p className="text-slate-300 text-base md:text-lg leading-relaxed">
-            TrustBridge AI is an impartial, evidence-based dispute investigation platform powered by Gemini on Vertex AI.
+            TrustBridge AI is an impartial, evidence-based dispute investigation platform powered by the Gemini Developer API.
             Instead of letting unverified complaints or unclear offers linger, our agent inspects receipts, verifies offer terms,
             adapts when counter-evidence arrives, and keeps human moderators in control.
           </p>

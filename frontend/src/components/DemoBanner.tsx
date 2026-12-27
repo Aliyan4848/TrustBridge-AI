@@ -3,7 +3,7 @@ import { AlertTriangle, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useRole } from '../context/RoleContext';
 
 export const DemoBanner: React.FC = () => {
-  const { vertexConfigured, storageMode, resetDemo } = useRole();
+  const { geminiConfigured, storageMode, resetDemo } = useRole();
   const [resetting, setResetting] = useState(false);
 
   const handleReset = async () => {
@@ -25,10 +25,10 @@ export const DemoBanner: React.FC = () => {
           </span>
           <span className="text-slate-400 hidden sm:inline">|</span>
           <span className="text-slate-300">{storageMode}</span>
-          {!vertexConfigured && (
+          {!geminiConfigured && (
             <span className="inline-flex items-center gap-1 text-amber-300 bg-amber-950/60 border border-amber-700/50 px-2 py-0.5 rounded">
               <AlertTriangle className="w-3 h-3" />
-              Vertex AI Project Unset (set GOOGLE_CLOUD_PROJECT for live Gemini)
+              Gemini API Key Unset (set GEMINI_API_KEY on server for live Gemini)
             </span>
           )}
         </div>
