@@ -13,13 +13,13 @@ export const ReinvestigationDiff: React.FC<{ recommendations: Recommendation[] }
 
   return (
     <div className="bg-white rounded-xl border-2 border-indigo-200 p-5 shadow-sm">
-      <div className="flex items-center justify-between gap-2 mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h3 className="text-base font-bold text-navy-950 flex items-center gap-2">
           <RefreshCw className="w-5 h-5 text-indigo-600" />
-          Adaptive Reinvestigation Comparison (v{prev.version} <ArrowRight className="w-4 h-4 inline" /> v{curr.version})
+          What changed? (v{prev.version} <ArrowRight className="w-4 h-4 inline" /> v{curr.version})
         </h3>
         <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-          Decision Adapted
+          {prev.recommended_resolution === curr.recommended_resolution ? 'Same recommendation' : 'Recommendation changed'}
         </span>
       </div>
 
@@ -28,7 +28,7 @@ export const ReinvestigationDiff: React.FC<{ recommendations: Recommendation[] }
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">
             Previous Recommendation (v{prev.version})
           </div>
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="text-sm font-bold text-navy-900">{prev.recommended_resolution}</span>
             <StatusBadge value={prev.confidence_level} />
           </div>
@@ -44,7 +44,7 @@ export const ReinvestigationDiff: React.FC<{ recommendations: Recommendation[] }
           <div className="text-xs font-semibold text-emerald-700 uppercase tracking-wide mb-1">
             Updated Recommendation (v{curr.version})
           </div>
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="text-sm font-bold text-navy-900">{curr.recommended_resolution}</span>
             <StatusBadge value={curr.confidence_level} />
           </div>

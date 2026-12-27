@@ -5,26 +5,25 @@ import { ArrowRight, CheckCircle2, RefreshCw, Scale, ShieldCheck, Store } from '
 export const LandingPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-10 space-y-12">
-      <section className="bg-navy-950 text-white rounded-2xl p-8 md:p-12 shadow-lg border border-navy-800">
+      <section className="bg-navy-950 text-white rounded-2xl p-6 md:p-12 shadow-lg border border-navy-800">
         <div className="max-w-3xl space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-medium">
             <Scale className="w-3.5 h-3.5" />
             BuildSprint 2026 — Category 3: AI Agents for Trust & Support
           </div>
-          <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight">
-            Beyond Reviews. <span className="text-emerald-400">Towards Resolution.</span>
+          <h1 className="text-3xl md:text-5xl font-bold tracking-tight !leading-tight text-balance">
+            Did the customer qualify for <span className="text-emerald-400">30% off?</span>
           </h1>
           <p className="text-slate-300 text-base md:text-lg leading-relaxed">
-            TrustBridge AI is an impartial, evidence-based dispute investigation platform powered by the Gemini Developer API.
-            Instead of letting unverified complaints or unclear offers linger, our agent inspects receipts, verifies offer terms,
-            adapts when counter-evidence arrives, and keeps human moderators in control.
+            A customer paid PKR 4,000 and wants PKR 1,200 back. The offer runs Monday through Thursday,
+            but the receipt date is unreadable. See how TrustBridge AI checks the claim and helps a moderator decide.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               to="/complaints/case-flagship-30"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-semibold text-sm transition shadow-sm"
             >
-              Launch Flagship Demo: The Disputed 30% Discount
+              Try the discount dispute
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
@@ -32,7 +31,7 @@ export const LandingPage: React.FC = () => {
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-medium text-sm border border-navy-700 transition"
             >
               <Store className="w-4 h-4" />
-              Browse Synthetic Merchants
+              Explore demo merchants
             </Link>
           </div>
         </div>
@@ -43,9 +42,9 @@ export const LandingPage: React.FC = () => {
           <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
             <CheckCircle2 className="w-5 h-5" />
           </div>
-          <h3 className="font-semibold text-navy-950">Tool-Calling Investigation</h3>
+          <h2 className="font-semibold text-navy-950">1. Check the receipt</h2>
           <p className="text-sm text-slate-600 leading-relaxed">
-            Gemini dynamically calls structured tools—offer terms, POS records, receipt analysis, and duplicate checks—with an observable step-by-step timeline.
+            Gemini compares the receipt with the offer terms and flags the missing date. You can inspect each check in the timeline.
           </p>
         </div>
 
@@ -53,9 +52,9 @@ export const LandingPage: React.FC = () => {
           <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center">
             <RefreshCw className="w-5 h-5" />
           </div>
-          <h3 className="font-semibold text-navy-950">Adaptive Reinvestigation</h3>
+          <h2 className="font-semibold text-navy-950">2. Add the missing date</h2>
           <p className="text-sm text-slate-600 leading-relaxed">
-            When a merchant submits new counter-evidence, the agent preserves v1 findings, re-evaluates eligibility, and presents a side-by-side Before vs. After diff.
+            Switch to the merchant and submit the prepared sales record. Compare the new recommendation with the first one.
           </p>
         </div>
 
@@ -63,9 +62,9 @@ export const LandingPage: React.FC = () => {
           <div className="w-10 h-10 rounded-lg bg-navy-900/5 text-navy-900 flex items-center justify-center">
             <ShieldCheck className="w-5 h-5" />
           </div>
-          <h3 className="font-semibold text-navy-950">Human-in-the-Loop & Deterministic Trust</h3>
+          <h2 className="font-semibold text-navy-950">3. Review the decision</h2>
           <p className="text-sm text-slate-600 leading-relaxed">
-            Moderators approve or override every financial recommendation. Merchant Trust Scores (0–100) are calculated deterministically—never guessed by an LLM.
+            As moderator, check the evidence and approve, override or request more information. The AI cannot issue a refund.
           </p>
         </div>
       </section>
