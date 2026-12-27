@@ -28,6 +28,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { AgentTimeline } from '../components/AgentTimeline';
 import { ReinvestigationDiff } from '../components/ReinvestigationDiff';
 import { useRole } from '../context/RoleContext';
+import { moderatorSummary, type SummaryDraft } from '../moderatorSummary';
 
 export const ComplaintDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -61,7 +62,7 @@ export const ComplaintDetailPage: React.FC = () => {
 
   // Moderator decision form
   const [modAction, setModAction] = useState('reject');
-  const [modResolution, setModResolution] = useState('');
+  const [summaryDraft, setSummaryDraft] = useState<SummaryDraft | null>(null);
   const [modReason, setModReason] = useState('');
 
   // Evidence upload
@@ -72,10 +73,6 @@ export const ComplaintDetailPage: React.FC = () => {
     try {
       const data = await api.getComplaintDetail(id);
       setDetail(data);
-      const latest = data.recommendations[data.recommendations.length - 1];
-      if (latest && !modResolution) {
-        setModResolution(latest.recommended_resolution);
-      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load case');
     }
@@ -186,6 +183,7 @@ export const ComplaintDetailPage: React.FC = () => {
   } = detail;
 
   const latestRec = recommendations[recommendations.length - 1] || null;
+  const modResolution = moderatorSummary(complaint.id, recommendations, summaryDraft);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
@@ -476,7 +474,8 @@ export const ComplaintDetailPage: React.FC = () => {
               type="text"
               required
               value={modResolution}
-              onChange={(e) => setModResolution(e.target.value)}
+              onChange={(e) => setSummaryDraft({ caseId: complaint.id, text: e.target.value })}
+              aria-label="Final resolution summary"
               placeholder="Final resolution summary..."
               className="border border-slate-300 rounded-lg px-2.5 py-2"
             />

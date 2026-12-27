@@ -27,7 +27,7 @@ A customer paid **PKR 4,000** at Khyber Flame Kitchen and requested a **PKR 1,20
 
 **Result — the agent changed its recommendation as expected.** The browser test started with an existing v1 result. Submitting POS record `KFK-2026-8841` triggered a new investigation that took about 13 seconds. The app showed both recommendations, quoted the offer terms, and retained v2 after refresh. The test stopped at human review without finalizing the case.
 
-**Issue observed during the test.** The moderator dropdown showed “Reject Complaint” while the summary still read “Additional investigation.” Refreshing the page and selecting the moderator role again loaded the correct summary. Check both fields before finalizing.
+**Moderator summary fix.** During the original test the summary kept the v1 text after v2 arrived. The form now uses the latest recommendation unless the moderator has edited the summary for that case. Run [the regression tests](frontend/tests/moderatorSummary.test.mjs) from the repository root with `node --test frontend/tests/moderatorSummary.test.mjs` (Node.js 24).
 
 ## Reproduce the scenario
 
