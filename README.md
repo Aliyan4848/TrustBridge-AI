@@ -1,96 +1,114 @@
 # TrustBridge AI
 
-> **Beyond Reviews. Towards Resolution.**  
-> *BuildSprint 2026 (GDG Peshawar × Bogo Liv) — Category 3: AI Agents for Trust and Support*
+**BuildSprint 2026 · Category 3 — AI Agents for Trust and Support · Aliyan Ahmed**
 
-TrustBridge AI is an impartial, evidence-based dispute resolution and merchant trust platform. Instead of leaving customers and merchants stuck with unverified star ratings, TrustBridge AI uses a **Gemini 3.5 Flash-Lite tool-calling agent via the Gemini Developer API (Google AI Studio)** to inspect receipts, verify exact offer terms and merchant policies, request missing evidence, adapt its decision when new counter-evidence arrives, and route final outcomes through human moderator approval.
+[Open the live app](https://trustbridge-ai-qivoxqd3aq-el.a.run.app/) · [Try the 30% discount dispute](https://trustbridge-ai-qivoxqd3aq-el.a.run.app/complaints/case-flagship-30) · [View backend test results](TEST_RESULTS.md)
 
----
+TrustBridge AI helps support moderators decide whether a merchant should have honored an offer. The agent checks receipts against offer terms and point-of-sale (POS) records, asks for missing evidence, and revises its recommendation when new facts arrive. A human moderator makes the final decision.
 
-## Core Capabilities
+## Live test — The disputed 30% discount
 
-- **Tool-Calling AI Investigation Agent (`gemini-3.5-flash-lite` via Gemini Developer API):** Dynamically invokes 12 bounded tools (`get_offer_terms`, `get_merchant_policy`, `analyze_evidence`, `get_transaction_record`, `validate_offer_eligibility`, `detect_duplicate_claim`, `identify_missing_evidence`, `request_additional_evidence`, `calculate_resolution_options`, `search_similar_cases`, `escalate_case`, `get_merchant_profile`).
-- **Transparent Observable Timeline:** Displays every tool call, evidence source, execution status, and latency without exposing hidden chain-of-thought.
-- **Adaptive Reinvestigation:** Preserves v1 investigations, evaluates newly submitted merchant counter-evidence or customer receipts, and renders a side-by-side **Before vs. After** comparison (`changes_from_previous`, `unchanged_findings`, `reason_for_change`).
-- **Human-in-the-Loop Governance:** Every financial or reputation recommendation requires explicit Moderator approval/override; no real money or external refunds are executed.
-- **Deterministic Trust Score (0–100):** Weighted formula (30% verified ratings, 30% resolution rate, 20% offer compliance, 10% response performance, 10% repeat-issue free record) computed strictly in Python—never invented by an LLM.
-- **Complaint Pattern Intelligence:** Computes recurring category/day-of-week statistics and actionable preventive recommendations from synthetic records.
+A customer paid **PKR 4,000** at Khyber Flame Kitchen and requested a **PKR 1,200** correction. The bill met the minimum spend, but the date was unreadable. The deciding question was whether the purchase happened on an eligible day.
 
----
+> This offer is valid Monday through Thursday only. Minimum spend PKR 2,000. Excludes imported beverages.
 
-## Technology Stack & Third-Party Credits
+*Source — synthetic offer `off-kf-30`, Weekday Feast 30% Off.*
 
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Lucide React (`lucide-react`)
-- **Backend:** Python, FastAPI, Pydantic, Uvicorn
-- **AI:** Google Gen AI SDK (`google-genai`) calling `gemini-3.5-flash-lite` via the Gemini Developer API (`GEMINI_API_KEY` on server)
-- **Storage:** SQLite via abstract `StorageBackend` (`backend/app/db/interface.py`) — session-scoped synthetic demo mode
-- **Deployment:** Google Cloud Run (`asia-south1`) via multi-stage `Dockerfile`
+**Observed on Google Cloud Run on December 27, 2026** · Case `TB-2026-001`
 
----
+| Check | First investigation (v1) | After merchant evidence (v2) |
+| --- | --- | --- |
+| Purchase date | Unreadable on the receipt | Saturday, December 19, 2026, verified by POS |
+| Eligibility | Could not verify the day | Outside the Monday–Thursday window |
+| Recommendation | Request a dated receipt or transaction ID | Reject the discount claim |
+| Confidence | Insufficient evidence | High |
+| Case status | Awaiting Customer Evidence | Human Review |
+| Tool calls shown | 7 | 7 |
 
-## Synthetic Mock Data
+**Result — the agent changed its recommendation as expected.** The browser test started with an existing v1 result. Submitting POS record `KFK-2026-8841` triggered a new investigation that took about 13 seconds. The app showed both recommendations, quoted the offer terms, and retained v2 after refresh. The test stopped at human review without finalizing the case.
 
-All data is **100% synthetic** and auto-seeded on startup (`backend/app/db/seed.py`):
-- 10 fictional merchants across 6 categories, 25 products, 30 offers, 15 fictional customers, 3 merchant accounts, 2 moderators, 40 synthetic transactions, 30 reviews, 20 historical complaints, and 5 active disputes—including the mandatory flagship scenario **"The Disputed 30% Discount"** (`TB-2026-001` / `case-flagship-30`).
-- Use **Reset Demo Data** in the top banner (or `POST /api/demo/reset`) to restore the clean initial state at any time.
+**Issue observed during the test.** The moderator dropdown showed “Reject Complaint” while the summary still read “Additional investigation.” Refreshing the page and selecting the moderator role again loaded the correct summary. Check both fields before finalizing.
 
----
+## Reproduce the scenario
 
-## Local Development Setup
+1. Open the [live app](https://trustbridge-ai-qivoxqd3aq-el.a.run.app/) as **Amina Tariq** and select **Launch Flagship Demo**. If the case is already at v2, use a fresh local instance to replay it. **Reset Demo Data** clears all demo complaints, investigations and trust scores on the instance.
+2. Run the first investigation if needed. Inspect the receipt, offer terms and tool timeline. Look for a request to verify the purchase date.
+3. Switch to **Khyber Flame Manager**. In **Merchant Response & Counter-Evidence**, keep the synthetic transaction ID `txn-flagship-sat` and submit the response.
+4. Compare v1 and v2. The amount stayed the same. The verified Saturday date changed the outcome.
+5. Select **Switch to Demo Moderator** to review, override or request more evidence. The demo never sends money or issues a real refund.
 
-### Backend
+## How the investigation works
+
+The FastAPI backend gives Gemini access to 12 tools. The timeline shows which tools ran, the records they returned and how long each step took.
+
+| Purpose | Available tools |
+| --- | --- |
+| Gather evidence | `analyze_evidence`, `get_transaction_record`, `get_offer_terms`, `get_merchant_policy`, `get_merchant_profile` |
+| Check claims | `validate_offer_eligibility`, `detect_duplicate_claim`, `search_similar_cases` |
+| Handle uncertainty | `identify_missing_evidence`, `request_additional_evidence`, `escalate_case` |
+| Calculate possible remedies | `calculate_resolution_options` |
+
+The merchant dashboard highlights recurring complaint patterns. Python calculates a 0–100 trust score from verified ratings (30%), resolution rate (30%), offer compliance (20%), response performance (10%) and repeat-issue history (10%). An unverified pending complaint does not lower the score.
+
+## Deployment and demo limits
+
+- **Hosting** — Google Cloud Run serves the React frontend and FastAPI backend from one [container](Dockerfile).
+- **AI provider** — The [backend](backend/app/services/agent/orchestrator.py) uses the Gemini Developer API with a server-side `GEMINI_API_KEY`. The [default model](backend/app/config.py) is `gemini-3.5-flash-lite`. This deployment does not use Vertex AI or Application Default Credentials.
+- **Data** — All [seed records](backend/app/db/seed.py) are fictional. Use synthetic evidence only. SQLite data is local to the running container and can disappear on restart or differ between instances.
+- **Access** — The role selector simulates customer, merchant and moderator accounts for the demo. It does not provide production authentication.
+
+## Run locally
+
+Use Python, Node.js and npm. Run the following commands in PowerShell from the repository root.
+
+**Backend**
+
 ```powershell
 cd backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-# Copy .env.example to .env and set GEMINI_API_KEY=your-google-ai-studio-key
-uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item ..\.env.example .env }
 ```
 
-### Frontend
+Set `GEMINI_API_KEY` in `backend/.env` for live investigations. Keep the key out of frontend code, commits, screenshots and logs. Start the API from the same directory.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8080 --reload
+```
+
+**Frontend** — Open a second terminal at the repository root.
+
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-### Running Tests
+Open [localhost:5173](http://localhost:5173). Vite proxies `/api` to the backend on port 8080.
+
+## Automated tests
+
+The [recorded backend run](TEST_RESULTS.md) reports **14 passed, 0 failed**. These tests mock Gemini and cover eligibility, role restrictions, evidence uploads, the moderator decision and API failures. The live browser test above is separate.
+
+From the `backend` directory, run:
+
 ```powershell
-cd backend
-.\.venv\Scripts\pytest.exe -v
-```
-See [TEST_RESULTS.md](file:///d:/ALIYAN%20CODING/TrustBridge-AI/TEST_RESULTS.md) for the full test matrix (`14 passed, 0 failed`).
-
----
-
-## Google Cloud Run Deployment (No Local Docker Required)
-
-Cloud Build builds the multi-stage `Dockerfile` directly in Google Cloud. Pass `GEMINI_API_KEY` as a server-side secret or environment variable (never hard-code or commit it):
-
-```bash
-gcloud config set project YOUR_PROJECT_ID
-
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
-
-gcloud run deploy trustbridge-ai \
-  --source . \
-  --region asia-south1 \
-  --allow-unauthenticated \
-  --memory 512Mi \
-  --cpu 1 \
-  --concurrency 20 \
-  --min-instances 0 \
-  --max-instances 2 \
-  --set-env-vars GEMINI_MODEL=gemini-3.5-flash-lite,GEMINI_API_KEY=YOUR_AI_STUDIO_API_KEY
+.\.venv\Scripts\python.exe -m pytest -v
 ```
 
----
+## Deploy to Cloud Run
 
-## Documentation Index
+Use a Google Cloud project with the required services enabled and an existing Secret Manager secret named `gemini-api-key`. Grant the Cloud Run service identity access to that secret. Run from the repository root with the intended project selected in the Google Cloud CLI.
 
-- [ARCHITECTURE.md](file:///d:/ALIYAN%20CODING/TrustBridge-AI/ARCHITECTURE.md) — System architecture, agent workflow, schema, security model
-- [COST_POLICY.md](file:///d:/ALIYAN%20CODING/TrustBridge-AI/COST_POLICY.md) — Strict zero-personal-cost verification & AI quota guardrails
-- [TEST_RESULTS.md](file:///d:/ALIYAN%20CODING/TrustBridge-AI/TEST_RESULTS.md) — Automated test cases, results, and limitations
-- [DEMO_SCRIPT.md](file:///d:/ALIYAN%20CODING/TrustBridge-AI/DEMO_SCRIPT.md) — 2–3 minute hackathon demo walkthrough
-- [SUBMISSION_CHECKLIST.md](file:///d:/ALIYAN%20CODING/TrustBridge-AI/SUBMISSION_CHECKLIST.md) — BuildSprint 2026 submission checklist
+```powershell
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+gcloud run deploy trustbridge-ai --source . --region asia-south1 --allow-unauthenticated --memory 512Mi --cpu 1 --concurrency 20 --min-instances 0 --max-instances 2 --set-secrets GEMINI_API_KEY=gemini-api-key:latest
+```
+
+## Technology and credits
+
+- **Frontend** — React, TypeScript, Vite, Tailwind CSS and Lucide React
+- **Backend** — Python, FastAPI, Pydantic, Uvicorn and SQLite
+- **AI and testing** — Google Gen AI SDK, pytest and HTTPX
+
+[Architecture](ARCHITECTURE.md) · [Cost policy](COST_POLICY.md) · [Demo script](DEMO_SCRIPT.md) · [Submission checklist](SUBMISSION_CHECKLIST.md)
