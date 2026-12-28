@@ -2,9 +2,19 @@
 
 **BuildSprint 2026 · Category 3 — AI Agents for Trust and Support · Aliyan Ahmed**
 
-[Open the live app](https://trustbridge-ai-qivoxqd3aq-el.a.run.app/) · [Try the 30% discount dispute](https://trustbridge-ai-qivoxqd3aq-el.a.run.app/complaints/case-flagship-30) · [View backend test results](TEST_RESULTS.md)
+[Open the live app](https://trustbridge-ai-857068306575.asia-south1.run.app/) · [Try the 30% discount dispute](https://trustbridge-ai-857068306575.asia-south1.run.app/complaints/case-flagship-30) · [View backend test results](TEST_RESULTS.md)
 
-TrustBridge AI helps support moderators decide whether a merchant should have honored an offer. The agent checks receipts against offer terms and point-of-sale (POS) records, asks for missing evidence, and revises its recommendation when new facts arrive. A human moderator makes the final decision.
+TrustBridge AI helps resolve disputes between customers and merchants. It gathers the available evidence, checks a claim against the offer rules, and recommends an outcome for a **human moderator to review**. When new evidence arrives, the agent investigates again and explains what changed.
+
+## What the platform does
+
+1. **A customer submits a complaint** with details of the purchase and any supporting evidence.
+2. **The AI investigates** by comparing the claim with receipts, offer terms, merchant policies and available transaction records.
+3. **It identifies missing information** and requests more evidence when it cannot reach a reliable recommendation.
+4. **The merchant can respond** with counter-evidence. The agent reevaluates the case and displays the previous and updated recommendations side by side.
+5. **A human moderator decides** whether to approve, override or request further evidence. The demo does not issue real refunds.
+
+The investigation timeline shows the tools and evidence behind each recommendation. Merchant trust scores and complaint patterns also help reveal recurring issues. All accounts, complaints and transactions in the demo are **synthetic**, and the role selector lets you explore the customer, merchant and moderator views.
 
 ## Live test — The disputed 30% discount
 
@@ -31,7 +41,7 @@ A customer paid **PKR 4,000** at Khyber Flame Kitchen and requested a **PKR 1,20
 
 ## Reproduce the scenario
 
-1. Open the [live app](https://trustbridge-ai-qivoxqd3aq-el.a.run.app/) as **Amina Tariq** and select **Launch Flagship Demo**. If the case is already at v2, use a fresh local instance to replay it. **Reset Demo Data** clears all demo complaints, investigations and trust scores on the instance.
+1. Open the [live app](https://trustbridge-ai-857068306575.asia-south1.run.app/) as **Amina Tariq** and select **Try the discount dispute**. If the case is already at v2, use a fresh local instance to replay it. **Reset Demo Data** clears all demo complaints, investigations and trust scores on the instance.
 2. Run the first investigation if needed. Inspect the receipt, offer terms and tool timeline. Look for a request to verify the purchase date.
 3. Switch to **Khyber Flame Manager**. In **Merchant Response & Counter-Evidence**, keep the synthetic transaction ID `txn-flagship-sat` and submit the response.
 4. Compare v1 and v2. The amount stayed the same. The verified Saturday date changed the outcome.
