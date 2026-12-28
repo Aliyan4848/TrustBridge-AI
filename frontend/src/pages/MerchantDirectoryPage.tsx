@@ -11,17 +11,23 @@ export const MerchantDirectoryPage: React.FC = () => {
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     setLoading(true);
+    setError(false);
+    let active = true;
     api
       .listMerchants({
         category: category === 'All' ? undefined : category,
         search: search.trim() || undefined,
       })
-      .then((res) => setMerchants(res.merchants))
-      .finally(() => setLoading(false));
-  }, [category, search]);
+      .then((res) => { if (active) setMerchants(res.merchants); })
+      .catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [category, search, retry]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
@@ -65,6 +71,11 @@ export const MerchantDirectoryPage: React.FC = () => {
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-52 bg-white rounded-xl border border-slate-200 animate-pulse" />
           ))}
+        </div>
+      ) : error ? (
+        <div role="alert" className="bg-white rounded-xl border border-amber-300 p-8 text-center text-sm text-slate-700">
+          <p>Merchant data is temporarily unavailable. Please try again.</p>
+          <button onClick={() => setRetry((count) => count + 1)} className="mt-3 rounded-lg bg-navy-900 px-4 py-2 font-semibold text-white">Try again</button>
         </div>
       ) : merchants.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">

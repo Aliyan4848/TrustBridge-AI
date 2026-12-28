@@ -6,7 +6,8 @@ interface RoleContextValue {
   users: DemoUser[];
   currentUser: DemoUser | null;
   setCurrentUserId: (id: string) => void;
-  geminiConfigured: boolean;
+  geminiConfigured: boolean | null;
+  healthUnavailable: boolean;
   storageMode: string;
   resetDemo: () => Promise<void>;
 }
@@ -15,7 +16,8 @@ const RoleContext = createContext<RoleContextValue>({
   users: [],
   currentUser: null,
   setCurrentUserId: () => {},
-  geminiConfigured: false,
+  geminiConfigured: null,
+  healthUnavailable: false,
   storageMode: 'Session-Scoped Demo Mode',
   resetDemo: async () => {},
 });
@@ -23,15 +25,26 @@ const RoleContext = createContext<RoleContextValue>({
 export const RoleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [users, setUsers] = useState<DemoUser[]>([]);
   const [currentUserId, setUserId] = useState<string>('cust-01');
-  const [geminiConfigured, setGeminiConfigured] = useState<boolean>(false);
+  const [geminiConfigured, setGeminiConfigured] = useState<boolean | null>(null);
+  const [healthUnavailable, setHealthUnavailable] = useState(false);
   const [storageMode, setStorageMode] = useState<string>('Session-Scoped Demo Mode');
 
   useEffect(() => {
     api.users().then((res) => setUsers(res.users)).catch(() => {});
-    api.health().then((h) => {
+    let active = true;
+    const checkHealth = () => api.health().then((h) => {
+      if (!active) return;
       setGeminiConfigured(h.gemini_api_configured);
       setStorageMode(h.storage_mode);
-    }).catch(() => {});
+      setHealthUnavailable(false);
+    }).catch(() => {
+      if (!active) return;
+      setGeminiConfigured(null);
+      setHealthUnavailable(true);
+    });
+    checkHealth();
+    const timer = window.setInterval(checkHealth, 30000);
+    return () => { active = false; window.clearInterval(timer); };
   }, []);
 
   const setCurrentUserId = (id: string) => {
@@ -48,7 +61,7 @@ export const RoleProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <RoleContext.Provider
-      value={{ users, currentUser, setCurrentUserId, geminiConfigured, storageMode, resetDemo }}
+      value={{ users, currentUser, setCurrentUserId, geminiConfigured, healthUnavailable, storageMode, resetDemo }}
     >
       {children}
     </RoleContext.Provider>
